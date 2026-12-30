@@ -55,8 +55,19 @@ const routeIdParamSchema = z.object({
     .regex(OBJECT_ID_REGEX, "Invalid route ID format"),
 });
 
+const listRoutesQuerySchema = z.object({
+  isActive: z.enum(["true", "false"]).optional(),
+  search: z.string().trim().max(80).optional(),
+});
+
+const deleteRouteQuerySchema = z.object({
+  purgeLogs: z.enum(["true", "false"]).optional(),
+});
+
 module.exports = {
   createRouteSchema,
   updateRouteSchema,
   routeIdParamSchema,
+  listRoutesQuerySchema,
+  deleteRouteQuerySchema,
 };
