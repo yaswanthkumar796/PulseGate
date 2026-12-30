@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Info } from "lucide-react";
+import { AlertCircle, Info, Zap } from "lucide-react";
 import { getOverviewMetrics } from "../api/client";
 import KpiGrid from "../components/KpiGrid";
 import ChartsSection from "../components/ChartsSection";
@@ -13,6 +13,7 @@ export default function OverviewPage({
   refreshSignal,
   onRoutesLoaded,
   onRefreshingChange,
+  onNavigate,
 }) {
   const [overview, setOverview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -123,9 +124,17 @@ export default function OverviewPage({
                   {" "}for <strong className="mono">/gateway/{routeSlug}</strong>
                 </>
               ) : null}
-              . Switch time windows or send traffic through <code className="mono">/gateway/:slug</code> (Chaos Lab arrives in Step 7).
+              . Switch time windows or send traffic in Chaos Lab.
             </span>
           </span>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onNavigate?.("chaos", { routeSlug })}
+          >
+            <Zap size={13} />
+            <span>Launch Chaos Lab</span>
+          </button>
         </div>
       )}
 

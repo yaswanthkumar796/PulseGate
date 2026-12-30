@@ -34,6 +34,15 @@ app.use(helmet());
 app.use(
   cors({
     origin: env.CLIENT_URL,
+    exposedHeaders: [
+      "X-Request-ID",
+      "X-PulseGate-Decision",
+      "X-PulseGate-Circuit",
+      "X-PulseGate-Latency-Ms",
+      "X-RateLimit-Limit",
+      "X-RateLimit-Remaining",
+      "Retry-After",
+    ],
   })
 );
 
