@@ -11,6 +11,10 @@ const rateLimitSchema = new mongoose.Schema(
       default: 10,
       min: 1,
       max: 10000,
+      validate: {
+        validator: Number.isInteger,
+        message: "{PATH} must be an integer",
+      },
     },
     refillPerSec: {
       type: Number,
@@ -33,18 +37,30 @@ const circuitBreakerSchema = new mongoose.Schema(
       default: 5,
       min: 1,
       max: 100,
+      validate: {
+        validator: Number.isInteger,
+        message: "{PATH} must be an integer",
+      },
     },
     cooldownMs: {
       type: Number,
       default: 15000,
       min: 1000,
       max: 300000,
+      validate: {
+        validator: Number.isInteger,
+        message: "{PATH} must be an integer",
+      },
     },
     halfOpenMaxProbes: {
       type: Number,
       default: 1,
       min: 1,
       max: 5,
+      validate: {
+        validator: Number.isInteger,
+        message: "{PATH} must be an integer",
+      },
     },
   },
   { _id: false }
@@ -122,6 +138,10 @@ const routeSchema = new mongoose.Schema(
       default: 5000,
       min: 200,
       max: 30000,
+      validate: {
+        validator: Number.isInteger,
+        message: "{PATH} must be an integer",
+      },
     },
     stripPrefix: {
       type: Boolean,

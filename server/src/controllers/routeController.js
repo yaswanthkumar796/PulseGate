@@ -77,11 +77,6 @@ async function updateRoute(req, res) {
   const { id } = req.validated.params;
   const payload = req.validated.body;
 
-  const existing = await Route.findById(id);
-  if (!existing) {
-    throw new AppError(404, "Route not found", "ROUTE_NOT_FOUND");
-  }
-
   const setOps = {};
   const scalarFields = ["name", "slug", "isActive", "timeoutMs", "stripPrefix"];
 
@@ -103,13 +98,6 @@ async function updateRoute(req, res) {
         setOps[`rateLimit.${key}`] = value;
       }
     }
-
-    if (
-      payload.rateLimit.capacity !== undefined &&
-      payload.rateLimit.capacity < existing.runtimeState.tokens
-    ) {
-      setOps["runtimeState.tokens"] = payload.rateLimit.capacity;
-    }
   }
 
   if (payload.circuitBreaker) {
@@ -120,11 +108,22 @@ async function updateRoute(req, res) {
     }
   }
 
-  const updated = await Route.findByIdAndUpdate(
-    id,
-    { $set: setOps },
-    { new: true, runValidators: true }
-  );
+  const updateDoc = { $set: setOps };
+
+  if (payload.rateLimit?.capacity !== undefined) {
+    updateDoc.$min = {
+      "runtimeState.tokens": payload.rateLimit.capacity,
+    };
+  }
+
+  const updated = await Route.findByIdAndUpdate(id, updateDoc, {
+    new: true,
+    runValidators: true,
+  });
+
+  if (!updated) {
+    throw new AppError(404, "Route not found", "ROUTE_NOT_FOUND");
+  }
 
   res.status(200).json({
     success: true,

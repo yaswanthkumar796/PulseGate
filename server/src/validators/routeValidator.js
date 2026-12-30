@@ -5,7 +5,7 @@ const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
 const rateLimitSchema = z.object({
   enabled: z.boolean().optional(),
-  capacity: z.number().min(1).max(10000).optional(),
+  capacity: z.number().int().min(1).max(10000).optional(),
   refillPerSec: z.number().min(0.1).max(1000).optional(),
 });
 
@@ -42,8 +42,22 @@ const createRouteSchema = z.object({
   circuitBreaker: circuitBreakerSchema.optional(),
 });
 
+const updateRateLimitSchema = rateLimitSchema.refine(
+  (obj) => Object.keys(obj).length > 0,
+  { message: "Provide at least one field to update" }
+);
+
+const updateCircuitBreakerSchema = circuitBreakerSchema.refine(
+  (obj) => Object.keys(obj).length > 0,
+  { message: "Provide at least one field to update" }
+);
+
 const updateRouteSchema = createRouteSchema
   .partial()
+  .extend({
+    rateLimit: updateRateLimitSchema.optional(),
+    circuitBreaker: updateCircuitBreakerSchema.optional(),
+  })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",
   });
