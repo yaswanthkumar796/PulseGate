@@ -255,6 +255,59 @@ async function assertSafeTargetUrl(rawUrl, options = {}) {
   return parsed.toString();
 }
 
+function createSafeLookup(allowLocalUpstreams = env.ALLOW_LOCAL_UPSTREAMS) {
+  const allowLocal = Boolean(allowLocalUpstreams);
+
+  return (hostname, options, callback) => {
+    let opts = options;
+    let cb = callback;
+
+    if (typeof opts === "function") {
+      cb = opts;
+      opts = {};
+    }
+
+    const family = typeof opts === "number" ? opts : opts?.family ?? 0;
+    const wantAll = typeof opts === "object" && opts?.all === true;
+
+    dns.lookup(hostname, { family, all: true, verbatim: true }, (err, addresses) => {
+      if (err) {
+        return cb(err);
+      }
+
+      if (!addresses || addresses.length === 0) {
+        return cb(
+          new AppError(
+            400,
+            "Hostname resolved to no addresses",
+            "UNRESOLVABLE_HOST"
+          )
+        );
+      }
+
+      for (const entry of addresses) {
+        if (isBlockedIp(entry.address, allowLocal)) {
+          return cb(
+            new AppError(
+              403,
+              `Blocked upstream IP: ${entry.address}`,
+              "SSRF_BLOCKED"
+            )
+          );
+        }
+      }
+
+      if (wantAll) {
+        return cb(null, addresses);
+      }
+
+      return cb(null, addresses[0].address, addresses[0].family);
+    });
+  };
+}
+
 module.exports = {
   assertSafeTargetUrl,
+  isBlockedIp,
+  createSafeLookup,
 };

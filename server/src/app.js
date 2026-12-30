@@ -9,6 +9,10 @@ const AppError = require("./utils/AppError");
 const errorHandler = require("./middleware/errorHandler");
 const mockRoutes = require("./routes/mockRoutes");
 const routeRoutes = require("./routes/routeRoutes");
+const metricsRoutes = require("./routes/metricsRoutes");
+const logRoutes = require("./routes/logRoutes");
+const gatewayRoutes = require("./routes/gatewayRoutes");
+const logBatcher = require("./services/logBatcher");
 
 const app = express();
 
@@ -37,6 +41,8 @@ if (env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
 
+app.use("/gateway", gatewayRoutes);
+
 app.use(express.json({ limit: "256kb" }));
 
 app.get("/api/health", (req, res) => {
@@ -47,11 +53,14 @@ app.get("/api/health", (req, res) => {
     service: "pulsegate",
     uptimeSeconds: Math.floor(process.uptime()),
     dbState,
+    logBatcher: logBatcher.getStats(),
   });
 });
 
 app.use("/mock", mockRoutes);
 app.use("/api/routes", routeRoutes);
+app.use("/api/metrics", metricsRoutes);
+app.use("/api/logs", logRoutes);
 
 app.use((req, res, next) => {
   next(

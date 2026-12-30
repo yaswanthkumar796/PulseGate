@@ -90,8 +90,26 @@ function truncateBody(body, maxBytes = 65536) {
     };
   }
 
+  let start = maxBytes;
+  while (start > 0 && (buffer[start - 1] & 0xc0) === 0x80) {
+    start -= 1;
+  }
+
+  let end = maxBytes;
+  if (start > 0) {
+    const leadByte = buffer[start - 1];
+    let charLen = 1;
+    if ((leadByte & 0xe0) === 0xc0) charLen = 2;
+    else if ((leadByte & 0xf0) === 0xe0) charLen = 3;
+    else if ((leadByte & 0xf8) === 0xf0) charLen = 4;
+
+    if (start - 1 + charLen > maxBytes) {
+      end = start - 1;
+    }
+  }
+
   return {
-    text: buffer.subarray(0, maxBytes).toString("utf8"),
+    text: buffer.subarray(0, end).toString("utf8"),
     truncated: true,
     byteLength,
   };

@@ -1,5 +1,6 @@
 const env = require("./config/env");
 const { connectDB, disconnectDB } = require("./config/db");
+const logBatcher = require("./services/logBatcher");
 const app = require("./app");
 
 let server;
@@ -22,6 +23,7 @@ async function shutdown(signal) {
       console.log("HTTP server closed");
     }
 
+    await logBatcher.shutdown();
     await disconnectDB();
     process.exit(0);
   } catch (error) {
@@ -33,6 +35,7 @@ async function shutdown(signal) {
 async function startServer() {
   try {
     await connectDB();
+    logBatcher.start();
     server = app.listen(env.PORT, () => {
       console.log(
         `PulseGate server listening on port ${env.PORT} (${env.NODE_ENV})`

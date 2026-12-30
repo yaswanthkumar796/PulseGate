@@ -117,7 +117,7 @@ async function updateRoute(req, res) {
   }
 
   const updated = await Route.findByIdAndUpdate(id, updateDoc, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
 
@@ -151,7 +151,7 @@ async function resetRouteCircuit(req, res) {
         "runtimeState.lastRefillAt": new Date(),
       },
     },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   res.status(200).json({
