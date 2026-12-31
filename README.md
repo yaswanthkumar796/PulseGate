@@ -133,7 +133,16 @@ npm run dev
 
 ## Screenshots / Demo
 
-*Screenshots and demo captures will be added once the React dashboard UI (Step 6) and Code0 walkthrough captures are finalized.*
+<img width="1359" height="604" alt="image" src="https://github.com/user-attachments/assets/28260c5e-9bde-496e-a4aa-5cd8ae81289d" />
+<img width="1340" height="593" alt="image" src="https://github.com/user-attachments/assets/49891c68-0d04-41a5-b13f-4a5cbeb72395" />
+<img width="1336" height="594" alt="image" src="https://github.com/user-attachments/assets/52552e3d-8b8d-43c9-9a81-12f340cecd74" />
+<img width="1330" height="515" alt="image" src="https://github.com/user-attachments/assets/dcf153d1-3bde-4954-88e8-d3e1affa52a1" />
+<img width="1356" height="571" alt="image" src="https://github.com/user-attachments/assets/2a28b2ea-519c-4d39-b55d-a39c0b9b7c91" />
+
+
+
+
+
 
 ---
 
